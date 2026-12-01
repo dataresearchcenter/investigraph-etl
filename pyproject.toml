@@ -17,19 +17,13 @@ requires-python = ">=3.12,<3.15"
 dependencies = [
     "anystore (>=1.5.8,<2.0.0)",
     "ftmq (>=5.3.3,<6.0.0)",
-    "runpandarun (>=0.8.1,<0.9.0)",
+    "runpandarun (>=0.8.2,<0.9.0)",
     "dateparser (>=1.2.2,<2.0.0)",
     "followthemoney (>=4.11.3,<5.0.0)",
-    "memorious4 (>=4.2.0,<5.0.0)",
+    "memorious4 @ git+https://github.com/dataresearchcenter/memorious",
     "ftm-lakehouse (>=0.10.3,<0.11.0)",
     "rigour (>=2.6.3,<3.0.0)",
 ]
-
-[project.optional-dependencies]
-sql = ["sqlalchemy (>=2.0.36,<3.0.0)"]
-postgres = ["sqlalchemy (>=2.0.36,<3.0.0)", "psycopg2 (>=2.9.10,<3.0.0)"]
-redis = ["redis (>=4.0.0)"]
-level = ["plyvel (>=1.5.1,<2.0.0)"]
 
 [project.scripts]
 investigraph = "investigraph.cli:cli"
@@ -50,15 +44,12 @@ mypy = "^2.1.0"
 pre-commit = ">=3.5,<5.0"
 flake8 = ">=6.1,<8.0"
 bump2version = "^1.0.1"
-mkdocs-material = "^9.6.14"
+zensical = "^0.1.3"
 mkdocs-autorefs = "^1.4.2"
 mkdocstrings-python = "^2.0.7"
 griffe-pydantic = "^1.1.0"
-mkdocs = "^1.6.1"
-mkdocs-typer2 = "^0.1.4"
 ipython = "^9.10.0"
 pytest-xdist = "^3.8.0"
-griffe = "<2"
 ipdb = "^0.13.13"
 
 [build-system]
@@ -67,6 +58,5 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.pytest_env]
 DEBUG = 1
-INVESTIGRAPH_DATA_ROOT = ".test"
 NOMENKLATURA_DB_URL = "sqlite:///:memory:"
-FTM_STATEMENT_STORE = "memory://"
+LAKEHOUSE_URI = ".test/lakehouse"

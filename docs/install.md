@@ -21,28 +21,6 @@ Uninstall:
 
     pip uninstall investigraph
 
-## Extra dependencies
-
-To write [entities](./concepts/entity.md) to a specific store backend, some extra dependencies need to be installed:
-
-### Sql(ite)
-
-    pip install investigraph[sql]
-
-### Postgresql
-
-    pip install investigraph[postgres]
-
-### LevelDB
-
-This might require some system packages, [check out leveldb documentation](https://plyvel.readthedocs.io/en/latest/installation.html).
-
-    pip install investigraph[level]
-
-### Redis or KVRocks
-
-    pip install investigraph[redis]
-
 ## Develop version
 
 Active development is happening in the `develop` branch. You can directly install it via pip:

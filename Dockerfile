@@ -5,8 +5,6 @@ RUN apt-get install -y git
 RUN pip install -q -U pip setuptools
 
 RUN apt-get install -y pkg-config libicu-dev
-RUN apt-get install -y libleveldb-dev
-RUN pip install -q plyvel
 RUN pip install -q --no-binary=:pyicu: pyicu
 RUN pip install -q psycopg2-binary
 
@@ -21,8 +19,7 @@ RUN pip install -q /investigraph
 RUN mkdir -p /data
 RUN chown -R 1000:1000 /data
 
-ENV INVESTIGRAPH_DATA_ROOT=/data
-ENV INVESTIGRAPH_STORE_URI=leveldb:///data/store.db
+ENV LAKEHOUSE_URI=/data
 ENV DEBUG=0
 
 USER 1000

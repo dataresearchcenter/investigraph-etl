@@ -4,24 +4,19 @@ from pathlib import Path
 from typing import Self
 from urllib.parse import urlparse
 
+from anystore.logging import get_logger
 from anystore.model.base import BaseModel
 from anystore.types import Uri
-from anystore.util import ensure_uri
 from ftmq.model import Dataset
 from pydantic import ConfigDict
 from runpandarun.util import absolute_path
 
-from investigraph.model.stage import (
-    ExportStage,
-    ExtractStage,
-    LoadStage,
-    SeedStage,
-    TransformStage,
-)
-from investigraph.settings import Settings
+from investigraph.model.stage import ExtractStage, SeedStage, TransformStage
 from investigraph.util import is_module
 
-settings = Settings()
+log = get_logger(__name__)
+
+LEGACY_STAGES = ("load", "export")
 
 
 class Config(BaseModel):
@@ -32,10 +27,14 @@ class Config(BaseModel):
     seed: SeedStage = SeedStage()
     extract: ExtractStage = ExtractStage()
     transform: TransformStage = TransformStage()
-    load: LoadStage = LoadStage()
-    export: ExportStage = ExportStage()
 
     def __init__(self, **data):
+        for stage in LEGACY_STAGES:
+            if data.pop(stage, None) is not None:
+                log.warning(
+                    f"Ignoring legacy `{stage}` config: entities are always "
+                    "stored in the lakehouse (configure via `LAKEHOUSE_URI`)"
+                )
         if "dataset" not in data:
             data["dataset"] = data
         super().__init__(**data)
@@ -65,34 +64,10 @@ class Config(BaseModel):
             config.transform.handler = str(
                 absolute_path(config.transform.handler, config.base_path)
             )
-        if not is_module(config.load.handler):
-            config.load.handler = str(
-                absolute_path(config.load.handler, config.base_path)
-            )
-        if not is_module(config.export.handler):
-            config.export.handler = str(
-                absolute_path(config.export.handler, config.base_path)
-            )
-
-        # ensure base export uris when using memory store
-        if config.load.uri.startswith("memory"):
-            if config.export.entities_uri is None:
-                config.export.entities_uri = ensure_uri(
-                    settings.data_root / config.dataset.name / "entities.ftm.json"
-                )
-            if config.export.index_uri is None:
-                config.export.index_uri = ensure_uri(
-                    settings.data_root / config.dataset.name / "index.json"
-                )
 
         return config
 
 
 @cache
-def get_config(
-    uri: Uri, index_uri: Uri | None = None, entities_uri: Uri | None = None
-) -> Config:
-    config = Config.from_uri(uri)
-    config.export.index_uri = index_uri or config.export.index_uri
-    config.export.entities_uri = entities_uri or config.export.entities_uri
-    return config
+def get_config(uri: Uri) -> Config:
+    return Config.from_uri(uri)

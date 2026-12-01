@@ -17,7 +17,8 @@ This is a starting point, `parallel` provides lots of options to improve efficie
     investigraph extract | parallel --pipe --round-robin --line-buffer investigraph transform | parallel --pipe --round-robin --line-buffer investigraph load
 
 !!! warning "Use shared stores that can handle parallel writes"
-    - When using the `load` stage together with `parallel` as in the example above, make sure the FollowTheMoney store can handle parallel writes (e.g. postgres)
+    - When using the `load` stage together with `parallel` as in the example above, use a shared lakehouse journal that can handle parallel writes (e.g. `LAKEHOUSE_JOURNAL_URI=postgresql://...`, see [ftm-lakehouse](https://github.com/dataresearchcenter/ftm-lakehouse))
+    - The `load` stage doesn't rebuild the dataset exports. Do this afterwards via `ftm-lakehouse -d <dataset> make`
     - Don't rely on the default in-memory runtime cache. If you need caching (e.g. storing intermediate contextual data during runtime), set a proper shared cache via the environment `INVESTIGRAPH_CACHE_URI` (e.g. `redis://localhost`)
 
 ## Tweaking

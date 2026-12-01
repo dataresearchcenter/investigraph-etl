@@ -1,9 +1,9 @@
+from contextlib import nullcontext
 from datetime import datetime
 from functools import cache, cached_property
 from typing import IO, Any, AnyStr, ContextManager, Generator
 
 from anystore import smart_open
-from anystore.interface.tags import Tags, get_tags
 from anystore.io import logged_items
 from anystore.logging import get_logger
 from anystore.logic.constants import DEFAULT_MODE
@@ -17,8 +17,6 @@ from ftm_lakehouse.repository.factories import get_tags as get_lake_tags
 from ftm_lakehouse.storage.tags import TagStore
 from ftmq.aggregate import merge
 from ftmq.model import Dataset
-from ftmq.store import Store as FtmStore
-from ftmq.store import get_store as get_ftm_store
 from ftmq.types import StatementEntities
 from ftmq.util import join_slug, make_fingerprint_id
 from memorious.logic.fetch import fetch
@@ -26,6 +24,7 @@ from pydantic import BaseModel, ConfigDict
 from structlog.stdlib import BoundLogger
 
 from investigraph.exceptions import DataError
+from investigraph.logic import export, load
 from investigraph.logic.fetch import fetch_file
 from investigraph.model.config import Config, get_config
 from investigraph.model.source import Source
@@ -59,19 +58,14 @@ class DatasetContext(BaseModel):
         return self.settings.cache.to_store()
 
     @cached_property
-    def store(self) -> FtmStore | EntityRepository:
-        """The statement store instance to write fragments to"""
-        if self.settings.is_lakehouse:
-            return get_entities(self.dataset)
-        return get_ftm_store(self.config.load.uri, dataset=self.config.dataset.name)
+    def store(self) -> EntityRepository:
+        """The lakehouse entity repository to write fragments to"""
+        return get_entities(self.dataset)
 
     @cached_property
-    def tags(self) -> Tags | TagStore:
-        if self.settings.tags_uri:
-            return get_tags(self.settings.tags_uri)
-        if self.settings.is_lakehouse:
-            return get_lake_tags(self.dataset, tenant="investigraph")
-        return get_tags("memory://")
+    def tags(self) -> TagStore:
+        """The lakehouse tag store for incremental processing"""
+        return get_lake_tags(self.dataset, tenant="investigraph")
 
     def make_tag_key(self, *parts) -> str | None:
         for part in parts:
@@ -101,10 +95,10 @@ class DatasetContext(BaseModel):
                     break
                 yield rec
 
-    def load(self, proxies: StatementEntities, *args, **kwargs) -> int:
+    def load(self, proxies: StatementEntities) -> int:
         """
-        Load transformed records with the configured handler.
-        Defaults to [`investigraph.logic.load:handle`][investigraph.logic.load]
+        Load transformed entities into the lakehouse.
+        See [`investigraph.logic.load:handle`][investigraph.logic.load]
 
         Args:
             proxies: Generator of StatementEntity instances
@@ -112,29 +106,25 @@ class DatasetContext(BaseModel):
         Returns:
             Number of entities loaded to store
         """
-        if self.settings.is_lakehouse:
-            store_uri = get_entities(self.dataset).uri
-        else:
-            store_uri = self.config.load.uri
         proxies = logged_items(
             proxies,
             "Load",
             item_name="Proxy",
             logger=self.log,
-            store=store_uri,
+            store=self.store.uri,
         )
-        return self.config.load.handle(self, proxies, *args, **kwargs)
+        return load.handle(self, proxies)
 
-    def export(self, *args, **kwargs) -> Dataset:
+    def export(self) -> Dataset:
         """
-        Execute the configured export handler.
-        Defaults to [`investigraph.logic.export:handle`][investigraph.logic.export]
+        Finalize the dataset in the lakehouse (update metadata, optimize and
+        rebuild exports).
+        See [`investigraph.logic.export:handle`][investigraph.logic.export]
 
         Returns:
-            Dataset model instance for the pipeline dataset, with computed stats
-                if configured.
+            Dataset model instance for the pipeline dataset
         """
-        return self.config.export.handle(self, *args, **kwargs)
+        return export.handle(self)
 
     def get_sources(
         self, limit: int | None = None
@@ -241,26 +231,63 @@ class DatasetContext(BaseModel):
             raise ValueError("Empty id")
         return id_
 
-    def fetch(self, url: str, fetch_options: SDict | None = None, **extra_data) -> str:
+    def fetch(
+        self, url: str, fetch_options: SDict | None = None, **extra_data: Any
+    ) -> list[StatementEntity]:
         """
         Retrieve a remote file via http. Uses `memorious.logic.fetch` module for
         internal caching. If the remote source didn't change, it is not re-fetched.
-        Stores the bytes content in the configured `LAKEHOUSE_URI` or `DATA_ROOT`
-        for the current dataset.
+        Stores the bytes content in the configured `LAKEHOUSE_URI` for the
+        current dataset.
+
+        Example:
+            ```python
+            def handle(ctx, record, ix):
+                *folders, document = ctx.fetch(
+                    record["url"], cache_key=record["id"], key="Reports/2024.pdf"
+                )
+                yield from folders
+                yield document
+            ```
 
         Args:
             url: Remote url to fetch
             fetch_options: Pass through kwargs to `memorious.logic.fetch.fetch`
-            extra_data: Extra properties or metadata to store next to the file.
+            extra_data: Extra metadata to store next to the file. `key` (its
+                path), `name` and `mimetype` describe the file, `id` is the id
+                of its entity and FtM properties (e.g. `title`) are added to it.
 
         Returns:
-            The checksum of the file in the archive
+            The `Folder` entities of the file's path, then its entity
         """
         return fetch_file(self.dataset, url, fetch_options=fetch_options, **extra_data)
 
 
 class SourceContext(DatasetContext):
     source: Source
+
+    # INCREMENTAL
+
+    @cached_property
+    def extract_tag(self) -> str | None:
+        """Tag key for this source, based on its uri and current version (etag
+        or content hash). Computed once, so that marking a source refers to the
+        version that was extracted."""
+        return self.make_tag_key("extract", self.source.cache_key)
+
+    def is_extracted(self) -> bool:
+        """Check if the current version of this source was already processed"""
+        return bool(self.extract_tag and self.tags.exists(self.extract_tag))
+
+    def touch(self) -> ContextManager[datetime | None]:
+        """Mark the current version of this source as processed (only if
+        INVESTIGRAPH_INCREMENTAL=true) when the context exits without error,
+        with the (UTC) timestamp of when it was entered. The context must
+        enclose the persisting of the source's entities in the lakehouse, which
+        is done by the pipeline [`run`][investigraph.pipeline.run]."""
+        if self.settings.incremental and self.extract_tag:
+            return self.tags.touch(self.extract_tag)
+        return nullcontext()
 
     # STAGES
 
@@ -269,8 +296,8 @@ class SourceContext(DatasetContext):
         Extract the records for the current source with the configured handler.
         Defaults to [`investigraph.logic.extract:handle`][investigraph.logic.extract]
 
-        Extraction is skipped if INVESTIGRAPH_INCREMENTAL=true and a cache key
-        for this source already exists.
+        Extraction is skipped if INVESTIGRAPH_INCREMENTAL=true and this version
+        of the source was already processed by a complete pipeline run.
 
         Args:
             limit: Optionally only return this number of items per source (for
@@ -280,12 +307,11 @@ class SourceContext(DatasetContext):
             Generator of dictionaries `dict[str, Any]` that are the extracted records.
         """
         self.log.info("Extracting source ...", uri=self.source.uri)
-        cache_key = self.make_tag_key("extract", self.source.cache_key)
-        if self.settings.incremental and cache_key and self.tags.exists(cache_key):
+        if self.settings.incremental and self.is_extracted():
             self.log.info(
                 f"Skipping source `{self.source.uri}`, already extracted",
                 source=self.source.uri,
-                cache_key=cache_key,
+                cache_key=self.extract_tag,
             )
             return
 
@@ -304,9 +330,6 @@ class SourceContext(DatasetContext):
             dataset=self.dataset,
             source=self.source.uri,
         )
-
-        if cache_key:
-            self.tags.put(cache_key, datetime.now())
 
     def transform(self, records: RecordGenerator) -> StatementEntities:
         """

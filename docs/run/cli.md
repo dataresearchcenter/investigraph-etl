@@ -13,12 +13,17 @@ Either use the `-c` argument for each command to specify the dataset config to u
 
     investigraph run -c ./path/to/config.yml
 
+Entities are stored in the [ftm-lakehouse](https://github.com/dataresearchcenter/ftm-lakehouse), configured via environment:
+
+    LAKEHOUSE_URI=s3://my-bucket/lakehouse investigraph run -c ./path/to/config.yml
+
+The dataset exports (e.g. `entities.ftm.json`, `index.json`) are written to `<LAKEHOUSE_URI>/<dataset>/`.
+
 ### Options
 
-| Option | Description | Example |
-| ------ | ----------- | ------- |
-| `--entities-uri` | Uri to export entities | s3://my_data/dataset/entities.ftm.json |
-| `--index-uri` | Uri to export dataset metadata | s3://my_data/dataset/index.json |
+| Option | Description |
+| ------ | ----------- |
+| `--no-export` | Skip the [export stage](../stages/export.md) (rebuilding the dataset exports in the lakehouse), e.g. to rebuild huge datasets manually later |
 
 ## Run specific stages
 
@@ -60,9 +65,11 @@ Pipe extracted records to transform stage:
 
 ### Load
 
-Piping the whole pipeline:
+Piping the whole pipeline into the lakehouse:
 
     investigraph extract | investigraph transform | investigraph load
+
+To use any other storage backend, pipe the output of the _transform_ stage elsewhere instead of using the _load_ stage.
 
 ## Inspect dataset configuration
 

@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 import requests
+from ftm_lakehouse.repository.factories import clear_caches
+from memorious.core import get_tags
 
 from investigraph.model import Config
 
@@ -53,6 +55,16 @@ def http_server(tmp_path_factory, worker_id):
     yield process
     process.kill()
     process.wait()
+
+
+@pytest.fixture
+def lakehouse(monkeypatch, tmp_path):
+    monkeypatch.setenv("LAKEHOUSE_URI", str(tmp_path))
+    clear_caches()
+    get_tags.cache_clear()
+    yield tmp_path
+    clear_caches()
+    get_tags.cache_clear()
 
 
 @pytest.fixture(scope="module")

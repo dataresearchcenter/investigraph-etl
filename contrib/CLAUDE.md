@@ -639,14 +639,12 @@ transform:
               column: birth_date
 ```
 
-### Export options
+### Load and export
 
-```yaml
-export:
-  handler: ./export.py:handle           # Optional custom handler
-  index_uri: ./data/index.json          # Index file path
-  entities_uri: ./data/entities.ftm.json  # Entities file path
-```
+There is no `load` or `export` config. Entities are always stored in the
+ftm-lakehouse at `LAKEHOUSE_URI` (env var); exports end up in
+`<LAKEHOUSE_URI>/<dataset>/` (`entities.ftm.json`, `index.json`). Skip the
+export with `investigraph run --no-export`.
 
 ## FollowTheMoney schema reference
 
