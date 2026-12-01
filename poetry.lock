@@ -1774,12 +1774,12 @@ files = []
 develop = false
 
 [package.dependencies]
-adbc-driver-postgresql = {version = ">=1.12.0,<2.0.0", optional = true, markers = "extra == \"postgres\""}
+adbc-driver-postgresql = {version = ">=1.12.0,<2.0.0", optional = true}
 anystore = ">=1.5.8,<2.0.0"
 followthemoney = ">=4.11.3,<5.0.0"
 ftmq = {version = ">=5.3.3,<6.0.0", extras = ["lake"]}
 httpx = ">=0.28.1,<0.29.0"
-psycopg = {version = ">=3.3.9,<4", extras = ["binary"], optional = true, markers = "extra == \"postgres\""}
+psycopg = {version = ">=3.3.9,<4", extras = ["binary"], optional = true}
 zfs-agent = ">=0.0.1,<0.0.2"
 
 [package.extras]
@@ -3030,7 +3030,7 @@ sql = ["sqlalchemy (>=2.0.36,<3.0.0)"]
 type = "git"
 url = "https://github.com/dataresearchcenter/memorious"
 reference = "HEAD"
-resolved_reference = "3fbe14bc138d07c4c599219044e44d0153b43f3f"
+resolved_reference = "6dd2dfb0d967295a66e4f24117e63329094a060a"
 
 [[package]]
 name = "mergedeep"
@@ -5506,14 +5506,14 @@ docs = ["cairosvg", "mkdocs", "mkdocs-material", "mkdocstrings[python]", "pillow
 
 [[package]]
 name = "runpandarun"
-version = "0.8.1"
+version = "0.8.2"
 description = "Tell pandas what to do – easy tabular data I/O playbooks"
 optional = false
 python-versions = "<4,>=3.11"
 groups = ["main"]
 files = [
-    {file = "runpandarun-0.8.1-py3-none-any.whl", hash = "sha256:f61e010d3c3152d8a245c798125239258fc24eef51043dfeddef3e20373e9c0a"},
-    {file = "runpandarun-0.8.1.tar.gz", hash = "sha256:6fc2dee9700624ae75bd3e8d7dd2ef49254b4d9a5c576a2cdfcd927271276db0"},
+    {file = "runpandarun-0.8.2-py3-none-any.whl", hash = "sha256:7391576dbb9693e3656165705bc59740f195a99a808e173e7ffc6ec0679ab86c"},
+    {file = "runpandarun-0.8.2.tar.gz", hash = "sha256:56b374ab74409f22e04d012f0521795374682c2b795ae1b84d177d3398d505b8"},
 ]
 
 [package.dependencies]
@@ -6708,4 +6708,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.15"
-content-hash = "9f1aac31c3f1146c9d6da5b87d78bf99cfed64ef757305dc7ccd271a4cf6ea8c"
+content-hash = "b89461384842542005439330249771ab58a1d973d281e57a6845fc08601307ab"
