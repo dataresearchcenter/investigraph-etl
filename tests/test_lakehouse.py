@@ -1,6 +1,7 @@
 import json
 from datetime import date
 
+import pytest
 from banal import hash_data
 from ftm_lakehouse import get_archive, get_entities
 from ftm_lakehouse.helpers.file import make_file_id
@@ -77,6 +78,26 @@ def test_fetch_file_incremental(lakehouse, monkeypatch):
         assert cached.schema == entity.schema
         assert cached.properties == entity.properties
         assert cached.get("title") == ["A"]
+
+
+def test_fetch_file_mimetypes(lakehouse):
+    """Another mime type raises and leaves nothing cached, a cached file of
+    another type is fetched again."""
+    with pytest.raises(ValueError, match="text/csv"):
+        fetch.fetch_file(
+            "test_fetch", URL, cache_key="key", mimetypes=["application/pdf"]
+        )
+    (entity,) = fetch.fetch_file(
+        "test_fetch", URL, cache_key="key", mimetypes=["text/csv"]
+    )
+    assert entity.first("mimeType") == "text/csv"
+
+    # cached without a guard, the guard fetches it again
+    fetch.fetch_file("test_fetch", URL, cache_key="other")
+    with pytest.raises(ValueError):
+        fetch.fetch_file(
+            "test_fetch", URL, cache_key="other", mimetypes=["application/pdf"]
+        )
 
 
 def test_fetch_file_metadata(lakehouse):
