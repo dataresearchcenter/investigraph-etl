@@ -56,9 +56,9 @@ make typecheck   # mypy --strict investigraph
 make pre-commit  # install + run all hooks
 ```
 
-Dependency management is poetry. Three deps are git-pinned (`ftmq` on branch
-`refactor/ql`, `memorious4`, `ftm-lakehouse`), so use `poetry install` rather
-than plain pip. Optional extras: `sql`, `postgres`, `redis`, `level`.
+Dependency management is poetry (`poetry install`). All deps resolve from PyPI,
+including the sibling packages `ftmq`, `memorious4` and `ftm-lakehouse`.
+Optional extras: `sql`, `postgres`, `redis`, `level`.
 
 ## Architecture
 

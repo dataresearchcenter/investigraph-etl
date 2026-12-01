@@ -1,5 +1,5 @@
 site_name: investigraph
-site_url: https://docs.investigraph.dev
+site_url: https://darc.li/docs/investigraph
 repo_url: https://github.com/dataresearchcenter/investigraph
 nav:
   - Intro: index.md
@@ -43,8 +43,8 @@ nav:
       - stack/nomenklatura.md
 theme:
   name: material
-  logo: https://cdn.investigativedata.org/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
-  favicon: https://cdn.investigativedata.org/style/logos/darc/favicon.ico
+  logo: https://darcdn.et/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
+  favicon: https://darcdn.et/style/logos/darc/favicon.ico
   custom_dir: docs/overrides
   features:
     - navigation.instant

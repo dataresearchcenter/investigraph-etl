@@ -32,4 +32,4 @@ clean:
 
 documentation:
 	mkdocs build
-	putfs sync ./site putfs://static.darc.zone/docs.investigraph.dev
+	putfs sync --delete ./site putfs://static.darc.zone/darc.li/docs/investigraph
