@@ -1,7 +1,7 @@
 from contextlib import nullcontext
 from datetime import datetime
 from functools import cache, cached_property
-from typing import IO, Any, AnyStr, ContextManager, Generator
+from typing import IO, Any, AnyStr, ContextManager, Generator, Iterable
 
 from anystore import smart_open
 from anystore.io import logged_items
@@ -232,7 +232,11 @@ class DatasetContext(BaseModel):
         return id_
 
     def fetch(
-        self, url: str, fetch_options: SDict | None = None, **extra_data: Any
+        self,
+        url: str,
+        fetch_options: SDict | None = None,
+        mimetypes: Iterable[str] | None = None,
+        **extra_data: Any,
     ) -> list[StatementEntity]:
         """
         Retrieve a remote file via http. Uses `memorious.logic.fetch` module for
@@ -253,6 +257,8 @@ class DatasetContext(BaseModel):
         Args:
             url: Remote url to fetch
             fetch_options: Pass through kwargs to `memorious.logic.fetch.fetch`
+            mimetypes: Accepted mime types, any other raises a `ValueError`
+                and is fetched again on the next run
             extra_data: Extra metadata to store next to the file. `key` (its
                 path), `name` and `mimetype` describe the file, `id` is the id
                 of its entity and FtM properties (e.g. `title`) are added to it.
@@ -260,7 +266,13 @@ class DatasetContext(BaseModel):
         Returns:
             The `Folder` entities of the file's path, then its entity
         """
-        return fetch_file(self.dataset, url, fetch_options=fetch_options, **extra_data)
+        return fetch_file(
+            self.dataset,
+            url,
+            fetch_options=fetch_options,
+            mimetypes=mimetypes,
+            **extra_data,
+        )
 
 
 class SourceContext(DatasetContext):
