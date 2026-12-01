@@ -1,3 +1,5 @@
-::: mkdocs-typer2
-    :module: investigraph.cli
-    :name: investigraph
+---
+render_macros: true
+---
+
+{{ cli_reference() }}
