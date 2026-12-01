@@ -29,10 +29,8 @@ jobs:
 
       - name: Run dataset
         run: |
-          investigraph run \
-            -c /datasets/my_dataset/config.yml \
-            --entities-uri ./data/entities.ftm.json \
-            --index-uri ./data/index.json
+          LAKEHOUSE_URI=./data \
+            investigraph run -c /datasets/my_dataset/config.yml
 
       - name: Upload results
         uses: actions/upload-artifact@v4
@@ -74,10 +72,8 @@ jobs:
     steps:
       - name: Run dataset
         run: |
-          investigraph run \
-            -c /datasets/${{ matrix.dataset }}/config.yml \
-            --entities-uri s3://data.ftm.store/${{ matrix.dataset }}/entities.ftm.json \
-            --index-uri s3://data.ftm.store/${{ matrix.dataset }}/index.json
+          LAKEHOUSE_URI=s3://data.ftm.store \
+            investigraph run -c /datasets/${{ matrix.dataset }}/config.yml
 ```
 
 ## Building and publishing catalogs
@@ -112,10 +108,8 @@ jobs:
     steps:
       - name: Process dataset
         run: |
-          investigraph run \
-            -c /datasets/${{ matrix.dataset }}/config.yml \
-            --entities-uri s3://bucket/${{ matrix.dataset }}/entities.ftm.json \
-            --index-uri s3://bucket/${{ matrix.dataset }}/index.json
+          LAKEHOUSE_URI=s3://bucket \
+            investigraph run -c /datasets/${{ matrix.dataset }}/config.yml
 
   catalog:
     needs: datasets
@@ -272,10 +266,8 @@ env:
 steps:
   - name: Run and publish
     run: |
-      investigraph run \
-        -c /datasets/my_dataset/config.yml \
-        --entities-uri s3://bucket/dataset/entities.ftm.json \
-        --index-uri s3://bucket/dataset/index.json
+      LAKEHOUSE_URI=s3://bucket \
+        investigraph run -c /datasets/my_dataset/config.yml
 ```
 
 ### Google Cloud Storage
@@ -287,10 +279,8 @@ env:
 steps:
   - name: Run and publish
     run: |
-      investigraph run \
-        -c /datasets/my_dataset/config.yml \
-        --entities-uri gs://bucket/dataset/entities.ftm.json \
-        --index-uri gs://bucket/dataset/index.json
+      LAKEHOUSE_URI=gs://bucket \
+        investigraph run -c /datasets/my_dataset/config.yml
 ```
 
 ## Error notifications
@@ -384,10 +374,8 @@ jobs:
     steps:
       - name: Run dataset pipeline
         run: |
-          investigraph run \
-            -c /datasets/${{ matrix.dataset }}/config.yml \
-            --entities-uri s3://data.ftm.store/${{ matrix.dataset }}/entities.ftm.json \
-            --index-uri s3://data.ftm.store/${{ matrix.dataset }}/index.json
+          LAKEHOUSE_URI=s3://data.ftm.store \
+            investigraph run -c /datasets/${{ matrix.dataset }}/config.yml
 
   catalog:
     needs: data

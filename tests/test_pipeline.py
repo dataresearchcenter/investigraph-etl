@@ -1,35 +1,78 @@
+import pytest
+from ftm_lakehouse import get_entities
+from ftm_lakehouse.repository.factories import clear_caches
 from ftmq.io import smart_read_proxies
 
+from investigraph.logic import export
+from investigraph.model.config import get_config
+from investigraph.model.context import DatasetContext, SourceContext
 from investigraph.pipeline import run
 
+CONFIG = "./tests/fixtures/eu_authorities.local.yml"
 
-def test_pipeline_local(tmp_path, monkeypatch):
-    monkeypatch.setenv("INVESTIGRAPH_EXTRACT_CACHE", "0")
-    out = run("./tests/fixtures/eu_authorities.local.yml")
-    proxies = [p for p in smart_read_proxies(out.entities_uri)]
+
+def test_pipeline_local(lakehouse):
+    run(CONFIG)
+    proxies = list(get_entities("eu_authorities").query())
     assert len(proxies) == 151
 
-    entities_uri = tmp_path / "entities.ftm.json"
-    out = run("./tests/fixtures/eu_authorities.local.yml", entities_uri=entities_uri)
-    assert out.entities_uri == entities_uri
+    entities_uri = lakehouse / "eu_authorities" / "entities.ftm.json"
+    assert entities_uri.exists()
     proxies = [p for p in smart_read_proxies(entities_uri)]
     assert len(proxies) == 151
 
 
-# def test_pipeline_from_config():
-#     out = run("./tests/fixtures/ec_meetings/config.yml")
-#     proxies = [p for p in smart_read_proxies(out.entities_uri)]
-#     assert len(proxies) > 50_000
-
-
-def test_pipeline_local_customized(monkeypatch):
-    monkeypatch.setenv("INVESTIGRAPH_EXTRACT_CACHE", "0")
+def test_pipeline_local_customized(lakehouse):
     assert run("./tests/fixtures/eu_authorities.custom.yml")
 
 
-def test_pipeline_export(tmp_path, monkeypatch):
-    monkeypatch.setenv("INVESTIGRAPH_EXTRACT_CACHE", "0")
-    entities_uri = tmp_path / "test-entities.ftm.json"
-    assert run("./tests/fixtures/eu_authorities.local.yml", entities_uri=entities_uri)
-    proxies = [p for p in smart_read_proxies(entities_uri)]
+def test_pipeline_no_export(lakehouse):
+    run(CONFIG, export=False)
+    assert not (lakehouse / "eu_authorities" / "entities.ftm.json").exists()
+    # entities are persisted (flushed from the in-memory journal)
+    clear_caches()
+    proxies = list(get_entities("eu_authorities").query())
     assert len(proxies) == 151
+
+
+def _source_context() -> SourceContext:
+    ctx = DatasetContext(config=get_config(CONFIG))
+    return next(ctx.get_sources())
+
+
+def test_pipeline_incremental(lakehouse, monkeypatch):
+    monkeypatch.setenv("INVESTIGRAPH_INCREMENTAL", "1")
+    assert not _source_context().is_extracted()
+    run(CONFIG)
+    sctx = _source_context()
+    assert sctx.is_extracted()
+    # next extraction is skipped
+    assert list(sctx.extract()) == []
+
+
+def test_pipeline_incremental_disabled(lakehouse):
+    run(CONFIG)
+    assert not _source_context().is_extracted()
+
+
+def test_pipeline_incremental_extract_only(lakehouse, monkeypatch):
+    # extracting (with or without limit) doesn't mark the source, only a
+    # complete pipeline run does
+    monkeypatch.setenv("INVESTIGRAPH_INCREMENTAL", "1")
+    assert len(list(_source_context().extract(limit=10))) == 10
+    assert not _source_context().is_extracted()
+    assert len(list(_source_context().extract())) > 10
+    assert not _source_context().is_extracted()
+
+
+def test_pipeline_incremental_failed(lakehouse, monkeypatch):
+    # sources are not marked if their entities couldn't be persisted
+    monkeypatch.setenv("INVESTIGRAPH_INCREMENTAL", "1")
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("Export failed")
+
+    monkeypatch.setattr(export, "handle", fail)
+    with pytest.raises(RuntimeError):
+        run(CONFIG)
+    assert not _source_context().is_extracted()

@@ -1,15 +1,8 @@
-import os
-from pathlib import Path
-
 from anystore.model import StoreModel
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 VERSION = "0.10.0"
-
-DATA_ROOT = Path(
-    os.environ.get("INVESTIGRAPH_DATA_ROOT", Path.cwd() / "data")
-).absolute()
 
 
 class Settings(BaseSettings):
@@ -33,9 +26,6 @@ class Settings(BaseSettings):
     debug: bool = Field(default=False, alias="debug")
     """Enable debug mode (more error output)"""
 
-    data_root: Path = DATA_ROOT
-    """Default data directory to store archive and json exports"""
-
     config: str | None = None
     """Use this config.yml globally"""
 
@@ -48,27 +38,10 @@ class Settings(BaseSettings):
     transformer: str = "investigraph.logic.transform:map_ftm"
     """Use this transform handler globally"""
 
-    loader: str = "investigraph.logic.load:handle"
-    """Use this load handler globally"""
-
-    exporter: str = "investigraph.logic.export:handle"
-    """Use this export handler globally"""
-
     cache: StoreModel = StoreModel(uri="memory:///")
     """Runtime cache"""
 
-    store_uri: str = Field(default="memory:///", alias="ftm_statement_store")
-    """Statement store for entity aggregation"""
-
     incremental: bool = False
-    """If true, skip already processed sources"""
-
-    tags_uri: str | None = None
-    """Tags storage for incremental source extraction (default in-memory or
-    lakehouse if available)"""
-
-    lakehouse_uri: str | None = Field(default=None, alias="lakehouse_uri")
-
-    @property
-    def is_lakehouse(self) -> bool:
-        return self.lakehouse_uri is not None
+    """If true, skip already processed sources. Sources are marked as processed
+    (per version, based on their etag or content hash) only after a complete
+    pipeline run persisted their entities in the lakehouse."""

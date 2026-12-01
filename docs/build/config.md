@@ -284,53 +284,15 @@ transform:
 
 [See transform stage documentation](../stages/transform.md)
 
-### Load stage
+### Load and export stages
 
-Configuration for the load stage. Loads transformed entities into a statement store.
+The _load_ and _export_ stages have no configuration within the `config.yml`. Entities are always stored in the [ftm-lakehouse](https://github.com/dataresearchcenter/ftm-lakehouse), configured via `LAKEHOUSE_URI` environment variable. Legacy `load` or `export` keys are ignored (with a warning).
 
-```yaml
-load:
-  handler: ./load.py:handle  # custom handler (optional)
-  uri: memory://             # statement store URI
-```
-
-**Load stage options:**
-
-- `handler`: Custom load handler function (default: `investigraph.logic.load:handle`)
-- `uri`: Statement store URI (default: `memory://`)
-
-Supported store URIs:
-
-- `memory://` - In-memory store (default)
-- `postgresql://user:pass@host/db` - PostgreSQL store
-- `sqlite:///path/to/db.sqlite` - SQLite store
-
-[See load stage documentation](../stages/load.md)
-
-### Export stage
-
-Configuration for the export stage. Exports dataset metadata and entities to files.
-
-```yaml
-export:
-  handler: ./export.py:handle  # custom handler (optional)
-  index_uri: ./data/dataset/index.json        # dataset metadata output
-  entities_uri: ./data/dataset/entities.ftm.json  # entities output
-```
-
-**Export stage options:**
-
-- `handler`: Custom export handler function (default: `investigraph.logic.export:handle`)
-- `index_uri`: URI for dataset metadata export (JSON file with statistics)
-- `entities_uri`: URI for entities export (FTM JSON lines format)
-
-Both URIs support local paths and remote storage (S3, GCS, etc. via fsspec).
-
-[See export stage documentation](../stages/export.md)
+[See load stage documentation](../stages/load.md) and [export stage documentation](../stages/export.md)
 
 ## Custom handlers
 
-Each stage can use a custom handler function. Specify the path to a Python file and function:
+The _seed_, _extract_ and _transform_ stages can use a custom handler function. Specify the path to a Python file and function:
 
 ```yaml
 transform:
@@ -352,14 +314,6 @@ def handle(ctx: SourceContext) -> RecordGenerator:
 
 # Transform handler
 def handle(ctx: SourceContext, record: dict, ix: int) -> StatementEntities:
-    ...
-
-# Load handler
-def handle(ctx: DatasetContext, proxies: StatementEntities) -> int:
-    ...
-
-# Export handler
-def handle(ctx: DatasetContext) -> Dataset:
     ...
 ```
 
@@ -427,8 +381,4 @@ transform:
                 - Sector
                 - Religious or secular
                 - Religion
-
-export:
-  index_uri: s3://data.ftm.store/investigraph/gdho/index.json
-  entities_uri: s3://data.ftm.store/investigraph/gdho/entities.ftm.json
 ```

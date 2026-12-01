@@ -26,6 +26,3 @@ extract:
 
 transform:
   handler: ./eu_authorities/custom.py:parse_record
-
-load:
-  handler: ./custom.py:load

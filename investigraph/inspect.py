@@ -26,9 +26,4 @@ def inspect_config(p: Uri) -> Config:
             log_error(f"module not found or not callable: `{config.transform.handler}`")
     except ModuleNotFoundError:
         log_error(f"no custom transform module: `{config.transform.handler}`")
-    try:
-        if not callable(config.load.get_handler()):
-            log_error(f"module not found or not callable: `{config.load.handler}`")
-    except ModuleNotFoundError:
-        log_error(f"no custom load module: `{config.load.handler}`")
     return config

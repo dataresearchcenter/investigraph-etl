@@ -1,28 +1,15 @@
 """Fetch remote files (e.g. PDFs), store in archive and get Document entities
 back to work with"""
 
-from functools import cache
 from pathlib import PurePosixPath
 from urllib.parse import unquote, urlparse
 
 from anystore.logic.serialize import to_store
 from anystore.types import SDict
-from anystore.util import join_uri
 from banal import ensure_dict, hash_data
-from ftm_lakehouse import get_archive as get_lakehouse_archive
-from ftm_lakehouse.repository import ArchiveRepository
+from ftm_lakehouse import get_archive
 from memorious.logic.fetch import create_fetch_client
 from memorious.operations.store import META_PREFIX
-
-from investigraph.settings import Settings
-
-
-@cache
-def get_archive(dataset: str) -> ArchiveRepository:
-    settings = Settings()
-    # use configured lakehouse uri or fall back to data_root
-    uri = join_uri(settings.lakehouse_uri or settings.data_root, dataset)
-    return get_lakehouse_archive(dataset, uri)
 
 
 def fetch_file(
@@ -35,9 +22,9 @@ def fetch_file(
     """
     Retrieve a remote file via http. Uses `memorious.logic.fetch` module for
     internal caching. If the remote source didn't change, it is not re-fetched.
-    Stores the bytes content in the configured `LAKEHOUSE_URI` or `DATA_ROOT`
-    for the given dataset, with its metadata as json next to the blob (same
-    layout as the `memorious.operations.store.lakehouse` operation).
+    Stores the bytes content in the configured `LAKEHOUSE_URI` for the given
+    dataset, with its metadata as json next to the blob (same layout as the
+    `memorious.operations.store.lakehouse` operation).
 
     Args:
         dataset: Investigraph dataset

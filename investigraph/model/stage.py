@@ -1,6 +1,5 @@
 from typing import TYPE_CHECKING, Any, Callable, ClassVar, TypeAlias
 
-from anystore.types import Uri
 from anystore.util import pydantic_merge
 from banal import ensure_list, keys_values
 from pydantic import BaseModel
@@ -11,7 +10,7 @@ from investigraph.settings import Settings
 from investigraph.util import get_func
 
 if TYPE_CHECKING:
-    from investigraph.model.context import SourceContext, DatasetContext
+    from investigraph.model.context import DatasetContext, SourceContext
 
 from investigraph.model.source import Source
 
@@ -81,17 +80,3 @@ class TransformStage(Stage):
     def __init__(self, **data):
         data["queries"] = ensure_list(keys_values(data, "queries", "query"))
         super().__init__(**data)
-
-
-class LoadStage(Stage):
-    default_handler = settings.loader
-
-    uri: str = settings.store_uri
-
-
-class ExportStage(Stage):
-    default_handler = settings.exporter
-
-    index_uri: Uri | None = None
-    entities_uri: Uri | None = None
-    statistics_uri: Uri | None = None

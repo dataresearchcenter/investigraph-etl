@@ -45,19 +45,19 @@ The _Entities_ that this stage creates are passed to the next stage, _load_.
 
 ### Load
 
-This stage writes the _Entities_ created in the previous _transform_ stage to a store for aggregation. This can be a persistent backend like sql or kvrocks or an in-memory store, which is the default.
+This stage writes the _Entities_ created in the previous _transform_ stage to the [ftm-lakehouse](https://github.com/dataresearchcenter/ftm-lakehouse) (configured via `LAKEHOUSE_URI`) for aggregation.
 
-This stage is configured via the _optional_ `load` key within the `config.yml`
+This stage has no configuration within the `config.yml`.
 
 [Load stage documentation](../stages/load.md)
 
 ### Export
 
-This optional stage at the end of a dataset pipeline exports the _Entities_ from the store to a json file. The default (if using the in-memory store in the previous _load_ stage) exports the data to a local output directory:
+This stage at the end of a dataset pipeline finalizes the dataset in the lakehouse and (re-)builds its exports:
 
-- Entities: `./data/<dataset>/entities.ftm.json`
-- [Dataset index and stats](../concepts/dataset.md): `./data/<dataset>/index.json`
+- Entities: `<LAKEHOUSE_URI>/<dataset>/entities.ftm.json`
+- [Dataset index and stats](../concepts/dataset.md): `<LAKEHOUSE_URI>/<dataset>/index.json`
 
-This stage is configured via the _optional_ `export` key within the `config.yml`
+This stage has no configuration within the `config.yml`. It can be skipped via `investigraph run --no-export`.
 
 [Export stage documentation](../stages/export.md)

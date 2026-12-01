@@ -1,10 +1,8 @@
 import json
 from datetime import date
 
-import pytest
 from banal import hash_data
 from ftm_lakehouse import get_archive, get_entities
-from memorious.core import get_tags
 from memorious.operations.store import META_PREFIX
 
 from investigraph import pipeline
@@ -12,16 +10,6 @@ from investigraph.logic import fetch
 from investigraph.model.config import get_config
 
 URL = "http://localhost:8000/all-authorities.csv"
-
-
-@pytest.fixture
-def lakehouse(monkeypatch, tmp_path):
-    monkeypatch.setenv("LAKEHOUSE_URI", str(tmp_path))
-    fetch.get_archive.cache_clear()
-    get_tags.cache_clear()
-    yield tmp_path
-    fetch.get_archive.cache_clear()
-    get_tags.cache_clear()
 
 
 def test_lakehouse_pipeline(lakehouse, fixtures_path):

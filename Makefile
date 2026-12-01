@@ -31,5 +31,5 @@ clean:
 	find . -name '__pycache__' -exec rm -fr {} +
 
 documentation:
-	mkdocs build
+	zensical build
 	putfs sync --delete ./site putfs://static.darc.zone/darc.li/docs/investigraph

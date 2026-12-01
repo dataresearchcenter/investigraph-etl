@@ -1,6 +1,6 @@
 # Load
 
-The transformed [entities](../concepts/entity.md) from the _transform_ stage need to be written to a _store_ that aggregates and optionally exports the entities. Under the hood, this is a _statement store_ via [ftmq](https://docs.investigraph.dev/lib/ftmq) which is based on [nomenklatura](https://github.com/opensanctions/nomenklatura).
+The transformed [entities](../concepts/entity.md) from the _transform_ stage are written to the dataset's entity store in the [ftm-lakehouse](https://github.com/dataresearchcenter/ftm-lakehouse), where they are aggregated and later exported in the [_export stage_](export.md).
 
 ## Fragments
 
@@ -8,79 +8,19 @@ One essential feature from the underlying [followthemoney toolkit](../stack/foll
 
 ## Configure
 
-If not configured, **investigraph** uses a simple `MemoryStore` for storing the _entity fragments_. This store only persists during runtime of the pipeline, and in that case the [_export stage_](export.md) automatically exports the entities to a local json file, even if this is not explicitly configured in the export config. If you set the store explicitly to a persistent store, the export doesn't happen automatically.
+The load stage has no configuration within the `config.yml`. The location of the lakehouse is set via environment:
 
-!!! warning
-    To avoid memory issues with bigger datasets, set the store to another backend than `memory://`.
+    LAKEHOUSE_URI=s3://my-bucket/lakehouse
 
+Entities for a dataset end up in `<LAKEHOUSE_URI>/<dataset>/`. Refer to the [ftm-lakehouse settings](https://github.com/dataresearchcenter/ftm-lakehouse) for more options (e.g. a persistent journal via `LAKEHOUSE_JOURNAL_URI`).
 
-When using stores with _redis_, _postgresql_ or _leveldb_ backend, refer to the [install](../install.md) section for how to install investigraph with additional dependencies for these.
+!!! info "Legacy configuration"
+    Prior versions allowed a `load` key in the `config.yml` (store `uri` and custom `handler`). This is ignored now, and a warning is logged if it is still present.
 
-### Set the store uri
+### Other storage backends
 
-#### Redis or KVRocks store
+To write entities somewhere else than the lakehouse, use the [command line](../run/cli.md) and pipe the output of the _transform_ stage into any other tool:
 
-Accepts any valid redis connection url.
-
-```yaml
-load:
-  uri: redis://localhost
-```
-
-#### LevelDB store
-
-Accepts any valid path to a local path in which the DB will be created if it doesn't exist.
-
-```yaml
-load:
-  uri: leveldb:///data/followthemoney.ldb
-```
-
-#### SQL store
-
-Accepts any valid sql connection string (via `sqlalchemy`).
-
-**sqlite**
-
-```yaml
-load:
-  uri: sqlite:///nomeklatura.db
-```
-
-**postgresql**
-
-```yaml
-load:
-  uri: postgresql://user:password@host/database
-```
-
-### Bring your own code
-
-Bring your own code to the loading stage.
-
-It takes `nomenklatura.entity.CompositeEntity` proxies coming from the transform stage.
-
-It is called for each chunk of transformed proxies.
-
-#### config.yml
-
-```yaml
-load:
-  handler: ./load.py:handle
-```
-
-#### load.py
-
-```python
-import orjson
-import sys
-
-from nomenklatura.entity import CEGenerator
-from investigraph.model import DatasetContext
-
-def handle(ctx: DatasetContext, proxies: CEGenerator):
-    for proxy in proxies:
-        sys.stdout.write(orjson.dumps(proxy.to_dict()))
-```
+    investigraph extract -c config.yml | investigraph transform -c config.yml > entities.ftm.json
 
 #### ::: investigraph.logic.load

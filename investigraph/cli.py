@@ -59,24 +59,19 @@ def cli_version(
 @cli.command("run")
 def cli_run(
     config: CONFIG_URI = None,
-    store_uri: Annotated[Optional[str], typer.Option(...)] = None,
-    index_uri: Annotated[Optional[str], typer.Option(...)] = None,
-    entities_uri: Annotated[Optional[str], typer.Option(...)] = None,
-    statistics_uri: Annotated[Optional[str], typer.Option(...)] = None,
+    export: Annotated[
+        bool,
+        typer.Option(
+            help="Finalize the dataset in the lakehouse after loading (use "
+            "`--no-export` to rebuild huge datasets manually later)"
+        ),
+    ] = True,
 ):
     """
     Execute a dataset pipeline
     """
     with ConfigUri(config) as config_uri:
-        print(
-            run(
-                config_uri,
-                store_uri=store_uri,
-                entities_uri=entities_uri,
-                index_uri=index_uri,
-                statistics_uri=statistics_uri,
-            )
-        )
+        print(run(config_uri, export=export))
 
 
 @cli.command("seed")
@@ -173,6 +168,7 @@ def cli_load(
         proxies = smart_read_proxies(in_uri, entity_type=StatementEntity)
         ctx = get_dataset_context(config_uri)
         ctx.load(proxies)
+        ctx.store.flush()
 
 
 @cli.command("inspect")
