@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 import pytest
 from ftm_lakehouse import get_entities
 from ftm_lakehouse.repository.factories import clear_caches
@@ -43,9 +45,20 @@ def _source_context() -> SourceContext:
 def test_pipeline_incremental(lakehouse, monkeypatch):
     monkeypatch.setenv("INVESTIGRAPH_INCREMENTAL", "1")
     assert not _source_context().is_extracted()
+    exported: list[datetime] = []
+    handle = export.handle
+
+    def _handle(*args, **kwargs):
+        exported.append(datetime.now(timezone.utc))
+        return handle(*args, **kwargs)
+
+    monkeypatch.setattr(export, "handle", _handle)
+    started = datetime.now(timezone.utc)
     run(CONFIG)
     sctx = _source_context()
     assert sctx.is_extracted()
+    # tagged after the export, but with the time the source was started
+    assert started <= sctx.tags.get(sctx.extract_tag) < exported[0]
     # next extraction is skipped
     assert list(sctx.extract()) == []
 

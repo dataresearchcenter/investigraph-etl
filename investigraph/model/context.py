@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 from datetime import datetime
 from functools import cache, cached_property
 from typing import IO, Any, AnyStr, ContextManager, Generator
@@ -264,13 +265,15 @@ class SourceContext(DatasetContext):
         """Check if the current version of this source was already processed"""
         return bool(self.extract_tag and self.tags.exists(self.extract_tag))
 
-    def mark_extracted(self) -> None:
+    def touch(self) -> ContextManager[datetime | None]:
         """Mark the current version of this source as processed (only if
-        INVESTIGRAPH_INCREMENTAL=true). This must only be called after its
-        entities are persisted in the lakehouse, which is done by the pipeline
-        [`run`][investigraph.pipeline.run]."""
+        INVESTIGRAPH_INCREMENTAL=true) when the context exits without error,
+        with the (UTC) timestamp of when it was entered. The context must
+        enclose the persisting of the source's entities in the lakehouse, which
+        is done by the pipeline [`run`][investigraph.pipeline.run]."""
         if self.settings.incremental and self.extract_tag:
-            self.tags.put(self.extract_tag, datetime.now())
+            return self.tags.touch(self.extract_tag)
+        return nullcontext()
 
     # STAGES
 
