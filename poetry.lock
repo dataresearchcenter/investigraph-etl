@@ -1768,12 +1768,10 @@ name = "ftm-lakehouse"
 version = "0.10.3"
 description = "Data standard, storage and retrieval for structured and unstructured FollowTheMoney data"
 optional = false
-python-versions = "<3.15,>=3.12"
+python-versions = ">=3.12,<3.15"
 groups = ["main"]
-files = [
-    {file = "ftm_lakehouse-0.10.3-py3-none-any.whl", hash = "sha256:88ccacd27659f072a8f31b0d4db9594fa816097eccf8720a91f92925485b1a8b"},
-    {file = "ftm_lakehouse-0.10.3.tar.gz", hash = "sha256:289192390a7221224c6ce6dabef8a9f2fc1f4d31097ff6c67925b9b5695a568f"},
-]
+files = []
+develop = false
 
 [package.dependencies]
 adbc-driver-postgresql = {version = ">=1.12.0,<2.0.0", optional = true, markers = "extra == \"postgres\""}
@@ -1791,6 +1789,12 @@ gcs = ["gcsfs (>2024.2.0)"]
 http = ["aiohttp (!=4.0.0a0,!=4.0.0a1)"]
 postgres = ["adbc-driver-postgresql (>=1.12.0,<2.0.0)", "psycopg[binary] (>=3.3.9,<4)"]
 s3 = ["s3fs (>2024.2.0)"]
+
+[package.source]
+type = "git"
+url = "https://github.com/openaleph/ftm-lakehouse.git"
+reference = "HEAD"
+resolved_reference = "0317afe57f90d9b11eaf33f857242439779cbb7f"
 
 [[package]]
 name = "ftmq"
@@ -2991,21 +2995,19 @@ name = "memorious4"
 version = "4.2.0"
 description = "A minimalistic, recursive web crawling library for Python."
 optional = false
-python-versions = "<3.15,>=3.12"
+python-versions = ">=3.12,<3.15"
 groups = ["main"]
-files = [
-    {file = "memorious4-4.2.0-py3-none-any.whl", hash = "sha256:c52c46e6487f786cef2c62dc4693e83ea3a14b0d6861dfbe59d32a946884e198"},
-    {file = "memorious4-4.2.0.tar.gz", hash = "sha256:b43c138e88cec8c76dd0d5042051a0885e3a847d32f87a2be34c7ae8e8c82305"},
-]
+files = []
+develop = false
 
 [package.dependencies]
 alephclient = ">=2.6.0,<3.0.0"
-anystore = ">=1.5.7,<2.0.0"
+anystore = ">=1.5.8,<2.0.0"
 banal = ">=1.1.2,<2.0.0"
-dateparser = ">=1.2.1,<2.0.0"
-followthemoney = ">=4.11.2,<5.0.0"
-ftm-lakehouse = ">=0.10.0,<0.11.0"
-ftmq = ">=5.3.2,<6.0.0"
+dateparser = ">=1.5.1,<2.0.0"
+followthemoney = ">=4.11.3,<5.0.0"
+ftm-lakehouse = {git = "https://github.com/openaleph/ftm-lakehouse.git"}
+ftmq = ">=5.3.3,<6.0.0"
 furl = ">=2.1.4,<3.0.0"
 httpx = ">=0.28.1,<0.29.0"
 jinja2 = ">=3.0.0,<4.0.0"
@@ -3013,9 +3015,9 @@ jq = ">=1.13.0,<2.0.0"
 legacy-cgi = ">=2.6.3,<3.0.0"
 lxml = {version = ">=6.0.2,<7.0.0", extras = ["html-clean"]}
 normality = ">=3.1.0,<4.0.0"
-openaleph-procrastinate = ">=5.4.0,<6.0.0"
+openaleph-procrastinate = ">=5.4.1,<6.0.0"
 python-dateutil = ">=2.9.0.post0,<3.0.0"
-rigour = ">=2.6.1,<3.0.0"
+rigour = ">=2.6.3,<3.0.0"
 stringcase = ">=1.2.0,<2.0.0"
 
 [package.extras]
@@ -3023,6 +3025,12 @@ ftp = ["PySocks (==1.7.1)", "requests-ftp (>=0.3.1,<0.4.0)", "requests[security]
 postgres = ["psycopg2 (>=2.9.10,<3.0.0)", "sqlalchemy (>=2.0.36,<3.0.0)"]
 redis = ["fakeredis (>=2.26.2,<3.0.0)", "redis (>=4.0.0,<6.0.0)"]
 sql = ["sqlalchemy (>=2.0.36,<3.0.0)"]
+
+[package.source]
+type = "git"
+url = "https://github.com/dataresearchcenter/memorious"
+reference = "HEAD"
+resolved_reference = "3fbe14bc138d07c4c599219044e44d0153b43f3f"
 
 [[package]]
 name = "mergedeep"
@@ -6700,4 +6708,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.15"
-content-hash = "71305b249c31acb37244a994ee1d6b7e9d806acef094f4f836f8936d9629b52c"
+content-hash = "9f1aac31c3f1146c9d6da5b87d78bf99cfed64ef757305dc7ccd271a4cf6ea8c"

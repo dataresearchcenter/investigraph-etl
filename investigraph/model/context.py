@@ -231,20 +231,34 @@ class DatasetContext(BaseModel):
             raise ValueError("Empty id")
         return id_
 
-    def fetch(self, url: str, fetch_options: SDict | None = None, **extra_data) -> str:
+    def fetch(
+        self, url: str, fetch_options: SDict | None = None, **extra_data: Any
+    ) -> list[StatementEntity]:
         """
         Retrieve a remote file via http. Uses `memorious.logic.fetch` module for
         internal caching. If the remote source didn't change, it is not re-fetched.
         Stores the bytes content in the configured `LAKEHOUSE_URI` for the
         current dataset.
 
+        Example:
+            ```python
+            def handle(ctx, record, ix):
+                *folders, document = ctx.fetch(
+                    record["url"], cache_key=record["id"], key="Reports/2024.pdf"
+                )
+                yield from folders
+                yield document
+            ```
+
         Args:
             url: Remote url to fetch
             fetch_options: Pass through kwargs to `memorious.logic.fetch.fetch`
-            extra_data: Extra properties or metadata to store next to the file.
+            extra_data: Extra metadata to store next to the file. `key` (its
+                path), `name` and `mimetype` describe the file, `id` is the id
+                of its entity and FtM properties (e.g. `title`) are added to it.
 
         Returns:
-            The checksum of the file in the archive
+            The `Folder` entities of the file's path, then its entity
         """
         return fetch_file(self.dataset, url, fetch_options=fetch_options, **extra_data)
 
