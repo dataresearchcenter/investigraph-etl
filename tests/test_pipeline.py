@@ -1,13 +1,16 @@
 from datetime import datetime, timezone
 
 import pytest
+from anystore.util.checksum import make_uri_key
 from ftm_lakehouse import get_entities
 from ftm_lakehouse.repository.factories import clear_caches
 from ftmq.io import smart_read_proxies
 
-from investigraph.logic import export
+from investigraph.logic import export, extract
 from investigraph.model.config import get_config
 from investigraph.model.context import DatasetContext, SourceContext
+from investigraph.model.source import Source
+from investigraph.model.stage import ExtractStage
 from investigraph.pipeline import run
 
 CONFIG = "./tests/fixtures/eu_authorities.local.yml"
@@ -75,6 +78,35 @@ def test_pipeline_incremental_extract_only(lakehouse, monkeypatch):
     assert len(list(_source_context().extract(limit=10))) == 10
     assert not _source_context().is_extracted()
     assert len(list(_source_context().extract())) > 10
+    assert not _source_context().is_extracted()
+
+
+def test_pipeline_incremental_uri(lakehouse, monkeypatch):
+    # keyed by its uri alone, the source isn't requested for its version
+    monkeypatch.setenv("INVESTIGRAPH_INCREMENTAL", "1")
+    monkeypatch.setattr(get_config(CONFIG).extract, "incremental_key", "uri")
+
+    def version(self):
+        raise AssertionError("source version requested")
+
+    monkeypatch.setattr(Source, "cache_key", property(version))
+    run(CONFIG)
+    sctx = _source_context()
+    assert sctx.is_extracted()
+    assert sctx.extract_tag == f"eu_authorities/extract/{make_uri_key(sctx.source.uri)}"
+    assert list(sctx.extract()) == []
+
+
+def test_pipeline_incremental_unmarked(lakehouse, monkeypatch):
+    # an extract handler can leave its source unmarked (e.g. not published yet)
+    monkeypatch.setenv("INVESTIGRAPH_INCREMENTAL", "1")
+
+    def handle(ctx, *args, **kwargs):
+        yield from extract.handle(ctx, *args, **kwargs)
+        ctx.extract_tag = None
+
+    monkeypatch.setattr(ExtractStage, "get_handler", lambda self: handle)
+    run(CONFIG)
     assert not _source_context().is_extracted()
 
 
