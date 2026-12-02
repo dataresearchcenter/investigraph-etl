@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Any, Callable, ClassVar, TypeAlias
+from typing import TYPE_CHECKING, Any, Callable, ClassVar, Literal, TypeAlias
 
 from anystore.util import pydantic_merge
 from banal import ensure_list, keys_values
@@ -62,6 +62,9 @@ class ExtractStage(Stage):
 
     sources: list[Source] = []
     pandas: Playbook = Playbook()
+    incremental_key: Literal["version", "uri"] = "version"
+    """Skip sources in incremental runs by their uri and current version (etag or
+    content hash, requested from the source), or by their uri alone"""
 
     def __init__(self, **data):
         super().__init__(**data)

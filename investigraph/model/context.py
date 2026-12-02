@@ -1,5 +1,5 @@
-from contextlib import nullcontext
-from datetime import datetime
+from contextlib import contextmanager, nullcontext
+from datetime import datetime, timezone
 from functools import cache, cached_property
 from typing import IO, Any, AnyStr, ContextManager, Generator, Iterable
 
@@ -10,6 +10,7 @@ from anystore.logic.constants import DEFAULT_MODE
 from anystore.store import Store as AnyStore
 from anystore.types import SDict, Uri
 from anystore.util import join_relpaths
+from anystore.util.checksum import make_uri_key
 from followthemoney import StatementEntity
 from followthemoney.util import make_entity_id
 from ftm_lakehouse.repository import EntityRepository, get_entities
@@ -283,8 +284,12 @@ class SourceContext(DatasetContext):
     @cached_property
     def extract_tag(self) -> str | None:
         """Tag key for this source, based on its uri and current version (etag
-        or content hash). Computed once, so that marking a source refers to the
-        version that was extracted."""
+        or content hash), or on its uri alone with `extract.incremental_key:
+        uri`. Computed once, so that marking a source refers to the version that
+        was extracted. An extract handler can set it to `None` to leave its
+        source unmarked, e.g. if it couldn't be fetched (yet)."""
+        if self.config.extract.incremental_key == "uri":
+            return self.make_tag_key("extract", make_uri_key(self.source.uri))
         return self.make_tag_key("extract", self.source.cache_key)
 
     def is_extracted(self) -> bool:
@@ -298,8 +303,15 @@ class SourceContext(DatasetContext):
         enclose the persisting of the source's entities in the lakehouse, which
         is done by the pipeline [`run`][investigraph.pipeline.run]."""
         if self.settings.incremental and self.extract_tag:
-            return self.tags.touch(self.extract_tag)
+            return self._touch()
         return nullcontext()
+
+    @contextmanager
+    def _touch(self) -> Generator[datetime, None, None]:
+        now = datetime.now(timezone.utc)
+        yield now
+        if self.extract_tag:  # unless the extract handler unset it
+            self.tags.set(self.extract_tag, now)
 
     # STAGES
 

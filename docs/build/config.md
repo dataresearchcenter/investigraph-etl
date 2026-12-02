@@ -189,6 +189,7 @@ Configuration for the extraction stage. Fetches sources and extracts records.
 extract:
   handler: ./extract.py:handle  # custom handler (optional)
   archive: true                 # download and archive remote sources (default: true)
+  incremental_key: version      # skip sources by uri and version, or `uri` alone
   sources:
     - uri: https://example.com/data.csv
       name: source_name         # optional source identifier
@@ -208,6 +209,7 @@ extract:
 - `archive`: Download and archive remote sources before processing (default: `true`)
 - `sources`: List of source configurations
 - `pandas`: Global pandas configuration applied to all sources (can be overridden per source)
+- `incremental_key`: What incremental runs (`INVESTIGRAPH_INCREMENTAL=1`) skip an already extracted source by: `version` (default) is its uri and current version (etag or content hash), which costs requests to the source on every run. `uri` is its uri alone and needs no request, for sources that don't change once published. An extract handler can leave its source unmarked by setting `ctx.extract_tag = None`, e.g. if it couldn't be fetched (yet), so that the next run tries it again.
 
 **Source options:**
 
