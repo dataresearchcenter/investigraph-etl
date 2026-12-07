@@ -19,6 +19,9 @@ test:
 typecheck:
 	poetry run mypy --strict investigraph
 
+bump:
+	poetry run cz bump
+
 clean:
 	rm -fr build/
 	rm -fr dist/
@@ -32,4 +35,4 @@ clean:
 
 documentation:
 	zensical build
-	putfs sync --delete ./site putfs://static.darc.zone/darc.li/docs/investigraph
+	putfs sync --delete ./site putfs://static.darc.host/darc.li/docs/investigraph
