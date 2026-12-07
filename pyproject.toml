@@ -59,7 +59,6 @@ version_files = ["VERSION", "investigraph/settings.py:^VERSION"]
 tag_format = "v$version"
 annotated_tag = true
 update_changelog_on_bump = true
-changelog_start_rev = "v0.10.0"
 major_version_zero = true
 
 [build-system]
