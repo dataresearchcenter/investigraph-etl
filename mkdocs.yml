@@ -41,6 +41,7 @@ nav:
       - stack/runpandarun.md
       - stack/followthemoney.md
       - stack/nomenklatura.md
+  - Changelog: changelog.md
 theme:
   name: material
   logo: https://darcdn.et/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg

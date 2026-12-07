@@ -43,7 +43,7 @@ isort = "^5.12.0"
 mypy = "^2.1.0"
 pre-commit = ">=3.5,<5.0"
 flake8 = ">=6.1,<8.0"
-bump2version = "^1.0.1"
+commitizen = "^4.20.1"
 zensical = "^0.1.3"
 mkdocs-autorefs = "^1.4.2"
 mkdocstrings-python = "^2.0.7"
@@ -51,6 +51,16 @@ griffe-pydantic = "^1.1.0"
 ipython = "^9.10.0"
 pytest-xdist = "^3.8.0"
 ipdb = "^0.13.13"
+
+[tool.commitizen]
+name = "cz_conventional_commits"
+version_provider = "pep621"
+version_files = ["VERSION", "investigraph/settings.py:^VERSION"]
+tag_format = "v$version"
+annotated_tag = true
+update_changelog_on_bump = true
+changelog_start_rev = "v0.10.0"
+major_version_zero = true
 
 [build-system]
 requires = ["poetry-core"]
