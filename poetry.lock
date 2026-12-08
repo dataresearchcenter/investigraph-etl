@@ -400,14 +400,14 @@ trio = ["trio (>=0.32.0)"]
 
 [[package]]
 name = "anystore"
-version = "1.7.0"
+version = "1.7.1"
 description = "Store and cache things anywhere"
 optional = false
 python-versions = "<3.16,>=3.11"
 groups = ["main", "dev"]
 files = [
-    {file = "anystore-1.7.0-py3-none-any.whl", hash = "sha256:c18731d42b26d6aaf4f491438c71f46d53f761033ad735fd4344ac50e223b4b4"},
-    {file = "anystore-1.7.0.tar.gz", hash = "sha256:b608977f7a6432565aaf5d078f24a80b2848e5ab518b4821a149c6a477961d0a"},
+    {file = "anystore-1.7.1-py3-none-any.whl", hash = "sha256:6347d794ee370faa49ffe24e7335d2b73b6150c0ec04a5290d3a1339bec749c9"},
+    {file = "anystore-1.7.1.tar.gz", hash = "sha256:a70af1499870ecd36947c20aaf59ffde30aba9448f18c6789d79061a13a0f737"},
 ]
 
 [package.dependencies]
@@ -1842,7 +1842,7 @@ s3 = ["s3fs (>2024.2.0)"]
 type = "git"
 url = "https://github.com/openaleph/ftm-lakehouse.git"
 reference = "HEAD"
-resolved_reference = "b0baf20d370bb359d2a88c1cc09fb76bc479dda3"
+resolved_reference = "8f8f1003e246a6dff2a276da9e06be6f9d9260b0"
 
 [[package]]
 name = "ftmq"
@@ -3081,7 +3081,7 @@ sql = ["sqlalchemy (>=2.0.36,<3.0.0)"]
 type = "git"
 url = "https://github.com/dataresearchcenter/memorious"
 reference = "feat/warc"
-resolved_reference = "336098d760dab4b59c4b80b17c3842e80d184146"
+resolved_reference = "979a719c87bba3a2a96d5fda28cf202a02861520"
 
 [[package]]
 name = "mergedeep"
@@ -3873,7 +3873,7 @@ pydantic-settings = ">=2.16.3,<3.0.0"
 type = "git"
 url = "https://github.com/openaleph/openaleph-procrastinate"
 reference = "HEAD"
-resolved_reference = "835b6dcee930592c46b7f94edc0cef08f79674f7"
+resolved_reference = "eb807df62760b2003fdd860479037e301ee47589"
 
 [[package]]
 name = "openaleph-servicelayer"
