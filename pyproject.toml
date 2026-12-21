@@ -22,7 +22,7 @@ dependencies = [
     "followthemoney (>=4.11.3,<5.0.0)",
     "memorious4 @ git+https://github.com/dataresearchcenter/memorious@feat/warc",
     "ftm-lakehouse (>=0.11.0,<0.12.0)",
-    "rigour (>=2.6.3,<3.0.0)",
+    "rigour (>=2.7.0,<3.0.0)",
 ]
 
 [project.scripts]
